@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emergency Card</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#f6e4df"><style>*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:16px 14px 40px;min-height:100vh;color:#4a2832;font:16px/1.4 system-ui,sans-serif;background:#f6e4df radial-gradient(ellipse 13px 9px,#d69aa6 60%,transparent 62%) 0 0/54px 46px}
+section,header{background:#fff6f4f2;border:2px solid #d69aa6;border-radius:24px;padding:14px;margin-bottom:12px;text-align:center}header img{width:90px;border-radius:22px}h1{margin:4px;color:#b0476a}
+input,button,select,a.c{font:inherit;width:100%;padding:12px;margin:4px 0;border-radius:99px;border:2px solid #d69aa6;background:#fff;color:inherit}button{cursor:pointer}.go,a.c{background:#b0476a;color:#fff;display:block;text-decoration:none;text-align:center}
+.r{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #efd3d8;padding:8px 0;text-align:left}.r button,.r a.c{width:auto;padding:6px 14px;flex:none}.big{font-size:34px;color:#b0476a}body{background:#fdeef0;font-family:Nunito,ui-rounded,system-ui,sans-serif}
+section,header{background:#fffaf4;border-color:#f2b8c4;border-radius:16px}
+h1{color:#c9486a;text-transform:uppercase;font-weight:800}h1::before{content:"🎀 "}
+h3{font-size:1rem;text-transform:uppercase;background:#f9cdd6;width:max-content;min-width:60%;margin:0 auto 12px;padding:6px 16px;border-radius:4px;transform:rotate(-1deg)}
+input{border-radius:12px;border-width:1px}
+.go,a.c{background:#b83f61;border-color:#b83f61;font-weight:800;box-shadow:0 4px 0 #7e2741}
+section>a.c{font-size:1.4rem;padding:16px;margin-bottom:10px}
+.r{border-top:1px dashed #efb7c5;flex-wrap:wrap}.r span{flex:1;min-width:140px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #7e2741;outline-offset:2px}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><h1>Emergency Card</h1><button id="ib">📲 Install</button></header><section><a class="c" href="tel:999">📞 Call 999</a><a class="c" href="tel:112">📞 Call 112</a></section>
+<section><h3>💗 About me</h3><input data-k="name" placeholder="My name" aria-label="My name"><input data-k="blood" placeholder="Blood group" aria-label="Blood group"><input data-k="med" placeholder="Allergies or medical notes" aria-label="Medical notes"></section>
+<section><h3>📞 My people</h3><div id="list"></div><input id="cn" placeholder="Contact name" aria-label="Contact name"><input id="cp" type="tel" placeholder="Phone number" aria-label="Phone number"><button class="go" id="add">Add contact</button></section>
+<section><h3>💾 Backup</h3><button class="go" id="bk">💾 Save backup</button><p>Restore a backup:</p><input type="file" id="rs" accept=".json" aria-label="Restore backup"></section>
+<script>const $=i=>document.getElementById(i);const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))||v}catch{return v}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Could not save.')}};
+let d=load('sos',{me:{},c:[]});document.querySelectorAll('[data-k]').forEach(i=>{i.value=d.me[i.dataset.k]||'';i.oninput=()=>{d.me[i.dataset.k]=i.value;save('sos',d)}});
+function draw(){$('list').replaceChildren(...d.c.map((x,j)=>{const r=el('div','','r'),a=el('a','📞 Call','c'),b=el('button','✕');a.href='tel:'+x.p.replace(/[^0-9+]/g,'');b.onclick=()=>{if(b.textContent==='✕'){b.textContent='Remove?';return}d.c.splice(j,1);save('sos',d);draw()};r.append(el('span',x.n+' · '+x.p),a,b);return r}))}
+$('add').onclick=()=>{const n=$('cn').value.trim(),p=$('cp').value.trim();if(n&&p){d.c.push({n,p});save('sos',d);$('cn').value=$('cp').value='';draw()}};draw();
+let p;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('ib').hidden=true;addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e});
+$('ib').onclick=async()=>{if(p){p.prompt();await p.userChoice;p=null}else alert('Use your browser menu (Share on iPhone), then Add to Home screen.')};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load('sos',{me:{},c:[]}))],{type:'application/json'}));a.download='sos-backup.json';a.click()};
+$('rs').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!(x&&x.me&&Array.isArray(x.c)&&x.c.every(i=>i&&typeof i.n==='string'&&typeof i.p==='string')))throw 0;if(confirm('Replace what is saved with this backup?')){save('sos',x);location.reload()}}catch{alert('That is not a sos backup file.')}e.target.value=''};
+</script></body></html>
